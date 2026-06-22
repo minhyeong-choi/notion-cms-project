@@ -1,0 +1,665 @@
+{
+  "tasks": [
+    {
+      "id": "1d90567d-5a9e-4ca4-b3bc-f6fba9636e9e",
+      "name": "TASK-001: 프로젝트 구조 및 라우팅 설정",
+      "description": "스타터 보일러플레이트를 제거하고 블로그용 라우트 골격을 생성한다. 제거 대상: src/app/login/, src/app/signup/, src/components/sections/, src/components/login-form.tsx, src/components/signup-form.tsx, src/components/navigation/main-nav.tsx, src/components/navigation/mobile-nav.tsx, src/components/theme-toggle.tsx. 생성 대상: src/app/posts/[id]/page.tsx, src/app/category/[name]/page.tsx, src/app/search/page.tsx (빈 껍데기). src/app/page.tsx를 빈 홈 페이지로 교체. src/app/layout.tsx 메타데이터를 블로그 제목/설명으로 업데이트.",
+      "status": "pending",
+      "dependencies": [],
+      "createdAt": "2026-06-22T23:12:45.866Z",
+      "updatedAt": "2026-06-22T23:12:45.866Z",
+      "relatedFiles": [
+        {
+          "path": "src/app/page.tsx",
+          "type": "TO_MODIFY",
+          "description": "홈 페이지 빈 껍데기로 교체"
+        },
+        {
+          "path": "src/app/layout.tsx",
+          "type": "TO_MODIFY",
+          "description": "메타데이터 블로그용으로 업데이트"
+        },
+        {
+          "path": "src/app/posts/[id]/page.tsx",
+          "type": "CREATE",
+          "description": "글 상세 페이지 빈 껍데기"
+        },
+        {
+          "path": "src/app/category/[name]/page.tsx",
+          "type": "CREATE",
+          "description": "카테고리 페이지 빈 껍데기"
+        },
+        {
+          "path": "src/app/search/page.tsx",
+          "type": "CREATE",
+          "description": "검색 페이지 빈 껍데기"
+        },
+        {
+          "path": "src/app/login/",
+          "type": "TO_MODIFY",
+          "description": "삭제 대상"
+        },
+        {
+          "path": "src/app/signup/",
+          "type": "TO_MODIFY",
+          "description": "삭제 대상"
+        },
+        {
+          "path": "src/components/sections/",
+          "type": "TO_MODIFY",
+          "description": "삭제 대상"
+        }
+      ],
+      "implementationGuide": "1. 삭제: login/, signup/, sections/, login-form.tsx, signup-form.tsx, navigation/, theme-toggle.tsx\n2. src/app/page.tsx: export default function HomePage() { return <main><h1>블로그</h1></main> }\n3. src/app/posts/[id]/page.tsx: export default function PostPage() { return <div>글 상세</div> }\n4. src/app/category/[name]/page.tsx: export default function CategoryPage() { return <div>카테고리</div> }\n5. src/app/search/page.tsx: export default function SearchPage() { return <div>검색</div> }\n6. src/app/layout.tsx metadata: title='개발 블로그', description='Notion CMS 기반 개인 기술 블로그'\n7. npm run check-all && npm run build 통과 확인",
+      "verificationCriteria": "4개 라우트(/, /posts/[id], /category/[name], /search) 접근 시 빈 페이지 렌더링. npm run check-all && npm run build 통과.",
+      "analysisResult": "Notion CMS 기반 개인 기술 블로그 MVP. Next.js 15.5.3 App Router + Turbopack, React 19, TypeScript 5, TailwindCSS v4, shadcn/ui (new-york). 데이터 소스는 Notion API(@notionhq/client)만 사용. 서버 컴포넌트에서만 Notion API 호출. ISR(revalidate=3600) 적용. 모든 태스크 완료 후 npm run check-all && npm run build 통과 필수."
+    },
+    {
+      "id": "b2507e58-46a0-443b-8a35-f0d7f458a6b5",
+      "name": "TASK-002: Notion API 연동 환경 구축",
+      "description": "@notionhq/client, notion-to-md 의존성 설치. src/lib/env.ts Zod 스키마에 NOTION_API_KEY, NOTION_DATABASE_ID 추가. .env.example 생성. src/lib/notion/client.ts 싱글톤 Notion 클라이언트 작성.",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "1d90567d-5a9e-4ca4-b3bc-f6fba9636e9e"
+        }
+      ],
+      "createdAt": "2026-06-22T23:12:45.866Z",
+      "updatedAt": "2026-06-22T23:12:45.866Z",
+      "relatedFiles": [
+        {
+          "path": "src/lib/env.ts",
+          "type": "TO_MODIFY",
+          "description": "NOTION_API_KEY, NOTION_DATABASE_ID Zod 스키마 추가"
+        },
+        {
+          "path": "src/lib/notion/client.ts",
+          "type": "CREATE",
+          "description": "Notion 클라이언트 싱글톤"
+        },
+        {
+          "path": ".env.example",
+          "type": "CREATE",
+          "description": "환경변수 예시 파일"
+        },
+        {
+          "path": "package.json",
+          "type": "DEPENDENCY",
+          "description": "@notionhq/client, notion-to-md 추가"
+        }
+      ],
+      "implementationGuide": "1. npm install @notionhq/client notion-to-md\n2. src/lib/env.ts: envSchema에 NOTION_API_KEY: z.string().min(1), NOTION_DATABASE_ID: z.string().min(1) 추가\n3. .env.example 생성: NOTION_API_KEY=secret_xxx, NOTION_DATABASE_ID=xxx\n4. src/lib/notion/client.ts:\n   - global 타입 선언으로 개발 hot reload 시 중복 인스턴스 방지\n   - const notionClient = globalThis.__notion ?? new Client({ auth: env.NOTION_API_KEY })\n   - if (process.env.NODE_ENV !== 'production') globalThis.__notion = notionClient\n   - export default notionClient\n5. npm run check-all 통과 확인",
+      "verificationCriteria": "npm install 성공. src/lib/env.ts에 NOTION_API_KEY, NOTION_DATABASE_ID 검증 포함. src/lib/notion/client.ts import 시 타입 에러 없음. npm run check-all 통과.",
+      "analysisResult": "Notion CMS 기반 개인 기술 블로그 MVP. Next.js 15.5.3 App Router + Turbopack, React 19, TypeScript 5, TailwindCSS v4, shadcn/ui (new-york). 데이터 소스는 Notion API(@notionhq/client)만 사용. 서버 컴포넌트에서만 Notion API 호출. ISR(revalidate=3600) 적용. 모든 태스크 완료 후 npm run check-all && npm run build 통과 필수."
+    },
+    {
+      "id": "fe78720a-10d7-416b-8d9c-5f9d017b2a64",
+      "name": "TASK-003: 공통 레이아웃 구조 생성",
+      "description": "블로그용 헤더(로고, 카테고리 드롭다운 플레이스홀더, 검색창 플레이스홀더) 마크업 구현. 푸터 블로그 정보로 업데이트. 모든 페이지에 Header/Footer 적용.",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "1d90567d-5a9e-4ca4-b3bc-f6fba9636e9e"
+        }
+      ],
+      "createdAt": "2026-06-22T23:12:45.866Z",
+      "updatedAt": "2026-06-22T23:12:45.866Z",
+      "relatedFiles": [
+        {
+          "path": "src/components/layout/header.tsx",
+          "type": "TO_MODIFY",
+          "description": "블로그용 헤더로 교체"
+        },
+        {
+          "path": "src/components/layout/footer.tsx",
+          "type": "TO_MODIFY",
+          "description": "블로그 정보로 업데이트"
+        },
+        {
+          "path": "src/app/layout.tsx",
+          "type": "TO_MODIFY",
+          "description": "Header, Footer 공통 적용"
+        },
+        {
+          "path": "src/components/layout/container.tsx",
+          "type": "REFERENCE",
+          "description": "기존 Container 컴포넌트 재사용"
+        },
+        {
+          "path": "src/components/ui/dropdown-menu.tsx",
+          "type": "DEPENDENCY",
+          "description": "카테고리 드롭다운"
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "DEPENDENCY",
+          "description": "검색창"
+        }
+      ],
+      "implementationGuide": "1. src/components/layout/header.tsx 교체:\n   - 'use client' 유지\n   - 로고: Link href='/' 블로그명\n   - 카테고리: DropdownMenu (플레이스홀더, 추후 TASK-011에서 데이터 연결)\n   - 검색창: Input + 엔터 시 /search?q= 이동 (useRouter)\n   - 모바일: Sheet로 햄버거 메뉴\n2. src/components/layout/footer.tsx: 블로그 이름 + 연도로 업데이트\n3. src/app/layout.tsx: Header, Footer import (ThemeProvider 유지, ThemeToggle 제거)\n4. 반응형 브레이크포인트: 375px(모바일), 768px(태블릿), 1280px(데스크탑)\n5. npm run check-all && npm run build 통과",
+      "verificationCriteria": "모든 라우트에서 헤더/푸터 표시. 검색창 엔터 시 /search?q= 이동. npm run check-all && npm run build 통과.",
+      "analysisResult": "Notion CMS 기반 개인 기술 블로그 MVP. Next.js 15.5.3 App Router + Turbopack, React 19, TypeScript 5, TailwindCSS v4, shadcn/ui (new-york). 데이터 소스는 Notion API(@notionhq/client)만 사용. 서버 컴포넌트에서만 Notion API 호출. ISR(revalidate=3600) 적용. 모든 태스크 완료 후 npm run check-all && npm run build 통과 필수."
+    },
+    {
+      "id": "3b781e9c-9e88-40c4-9a85-e17b75b53698",
+      "name": "TASK-004: 공통 타입 정의",
+      "description": "Notion API 응답을 앱 내부 타입으로 변환하는 TypeScript 인터페이스와 매퍼 함수를 작성한다.",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "b2507e58-46a0-443b-8a35-f0d7f458a6b5"
+        }
+      ],
+      "createdAt": "2026-06-22T23:12:45.866Z",
+      "updatedAt": "2026-06-22T23:12:45.866Z",
+      "relatedFiles": [
+        {
+          "path": "src/lib/types/blog.ts",
+          "type": "CREATE",
+          "description": "BlogPost, BlogPostContent, NotionBlock 타입 및 매퍼"
+        },
+        {
+          "path": "src/lib/notion/client.ts",
+          "type": "DEPENDENCY",
+          "description": "Notion 클라이언트 참조"
+        }
+      ],
+      "implementationGuide": "src/lib/types/blog.ts 생성:\n- BlogPost: { id: string, title: string, category: string, tags: string[], published: Date, status: 'draft' | 'published' }\n- BlogPostContent: { id: string, blocks: NotionBlock[] }\n- NotionBlock: { id: string, type: string, content: string, children?: NotionBlock[], language?: string }\n- mapNotionPageToBlogPost(page: PageObjectResponse): BlogPost 매퍼 함수 (Notion 프로퍼티명: Title, Category, Tags, Published, Status)\n- 모든 타입 named export",
+      "verificationCriteria": "BlogPost, BlogPostContent, NotionBlock 타입 import 가능. mapNotionPageToBlogPost 함수 타입 에러 없음. npm run typecheck 통과.",
+      "analysisResult": "Notion CMS 기반 개인 기술 블로그 MVP. Next.js 15.5.3 App Router + Turbopack, React 19, TypeScript 5, TailwindCSS v4, shadcn/ui (new-york). 데이터 소스는 Notion API(@notionhq/client)만 사용. 서버 컴포넌트에서만 Notion API 호출. ISR(revalidate=3600) 적용. 모든 태스크 완료 후 npm run check-all && npm run build 통과 필수."
+    },
+    {
+      "id": "b93d6c8c-aecf-4071-bd13-3315f926b399",
+      "name": "TASK-005: Notion 데이터 조회 함수 구현",
+      "description": "발행된 글 목록을 조회하는 fetchPages() 함수를 구현한다. 카테고리 필터와 키워드 검색 옵션을 지원한다.",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "3b781e9c-9e88-40c4-9a85-e17b75b53698"
+        }
+      ],
+      "createdAt": "2026-06-22T23:12:45.866Z",
+      "updatedAt": "2026-06-22T23:12:45.866Z",
+      "relatedFiles": [
+        {
+          "path": "src/lib/notion/queries.ts",
+          "type": "CREATE",
+          "description": "fetchPages, fetchPageContent 함수"
+        },
+        {
+          "path": "src/lib/notion/client.ts",
+          "type": "DEPENDENCY",
+          "description": "Notion 클라이언트"
+        },
+        {
+          "path": "src/lib/types/blog.ts",
+          "type": "DEPENDENCY",
+          "description": "BlogPost 타입, 매퍼"
+        }
+      ],
+      "implementationGuide": "src/lib/notion/queries.ts 생성:\n- fetchPages(options?: { category?: string, keyword?: string }): Promise<BlogPost[]>\n  - filter: Status = '발행됨' (필수)\n  - category 있으면: AND Category = options.category\n  - sorts: published DESC\n  - page_size: 20\n  - 결과를 mapNotionPageToBlogPost로 변환\n- keyword 검색: Notion API가 full-text 검색을 DB 쿼리에서 지원하지 않으므로 fetchPages() 결과에서 title/tags 클라이언트 필터링\n- 에러: try/catch로 감싸고 빈 배열 반환\n- Playwright MCP로 임시 테스트 페이지(/test-posts) 통해 발행 글만 반환 확인 후 삭제",
+      "verificationCriteria": "fetchPages() 호출 시 Status=발행됨 글만 반환. category 옵션 필터링 동작. keyword 옵션 필터링 동작. 에러 시 빈 배열 반환. npm run typecheck 통과.",
+      "analysisResult": "Notion CMS 기반 개인 기술 블로그 MVP. Next.js 15.5.3 App Router + Turbopack, React 19, TypeScript 5, TailwindCSS v4, shadcn/ui (new-york). 데이터 소스는 Notion API(@notionhq/client)만 사용. 서버 컴포넌트에서만 Notion API 호출. ISR(revalidate=3600) 적용. 모든 태스크 완료 후 npm run check-all && npm run build 통과 필수."
+    },
+    {
+      "id": "243037b9-85ec-4de7-9e17-02c336949ede",
+      "name": "TASK-006: Notion 페이지 본문 조회 함수 구현",
+      "description": "글 상세 본문 블록 트리를 재귀 조회하는 fetchPageContent() 함수를 구현한다.",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "b93d6c8c-aecf-4071-bd13-3315f926b399"
+        }
+      ],
+      "createdAt": "2026-06-22T23:12:45.866Z",
+      "updatedAt": "2026-06-22T23:12:45.866Z",
+      "relatedFiles": [
+        {
+          "path": "src/lib/notion/queries.ts",
+          "type": "TO_MODIFY",
+          "description": "fetchPageContent 추가"
+        },
+        {
+          "path": "src/lib/types/blog.ts",
+          "type": "DEPENDENCY",
+          "description": "BlogPostContent, NotionBlock 타입"
+        }
+      ],
+      "implementationGuide": "src/lib/notion/queries.ts에 추가:\n- fetchPageContent(id: string): Promise<BlogPostContent | null>\n  - blocks.children.list(block_id=id, page_size=100) 호출\n  - has_more가 true면 start_cursor로 반복 페이지네이션\n  - 각 블록의 has_children이 true면 재귀 조회\n  - NotionBlock 형태로 변환\n  - 존재하지 않는 ID: APIResponseError 캐치 후 null 반환\n- Playwright MCP로 임시 페이지 통해 블록 트리 확인 후 삭제",
+      "verificationCriteria": "fetchPageContent(id) 호출 시 블록 트리 반환. 중첩 블록 재귀 조회 동작. 잘못된 ID 시 null 반환. npm run typecheck 통과.",
+      "analysisResult": "Notion CMS 기반 개인 기술 블로그 MVP. Next.js 15.5.3 App Router + Turbopack, React 19, TypeScript 5, TailwindCSS v4, shadcn/ui (new-york). 데이터 소스는 Notion API(@notionhq/client)만 사용. 서버 컴포넌트에서만 Notion API 호출. ISR(revalidate=3600) 적용. 모든 태스크 완료 후 npm run check-all && npm run build 통과 필수."
+    },
+    {
+      "id": "37fb5825-414b-4be6-acfe-236a43b89eb1",
+      "name": "TASK-007: 글 카드 및 공통 UI 컴포넌트 구현",
+      "description": "PostCard, PostGrid, PostSkeleton 컴포넌트를 구현한다.",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "3b781e9c-9e88-40c4-9a85-e17b75b53698"
+        }
+      ],
+      "createdAt": "2026-06-22T23:12:45.866Z",
+      "updatedAt": "2026-06-22T23:12:45.866Z",
+      "relatedFiles": [
+        {
+          "path": "src/components/blog/post-card.tsx",
+          "type": "CREATE",
+          "description": "글 카드 컴포넌트"
+        },
+        {
+          "path": "src/components/blog/post-grid.tsx",
+          "type": "CREATE",
+          "description": "반응형 카드 그리드"
+        },
+        {
+          "path": "src/components/blog/post-skeleton.tsx",
+          "type": "CREATE",
+          "description": "로딩 스켈레톤"
+        },
+        {
+          "path": "src/components/ui/card.tsx",
+          "type": "DEPENDENCY",
+          "description": "shadcn Card"
+        },
+        {
+          "path": "src/components/ui/badge.tsx",
+          "type": "DEPENDENCY",
+          "description": "shadcn Badge"
+        },
+        {
+          "path": "src/components/ui/skeleton.tsx",
+          "type": "DEPENDENCY",
+          "description": "shadcn Skeleton"
+        },
+        {
+          "path": "src/lib/types/blog.ts",
+          "type": "DEPENDENCY",
+          "description": "BlogPost 타입"
+        }
+      ],
+      "implementationGuide": "1. src/components/blog/post-card.tsx:\n   - shadcn Card + Badge 사용\n   - props: post: BlogPost\n   - Link href=/posts/{post.id} 감싸기\n   - 제목, 카테고리 Badge, 발행일(format: YYYY.MM.DD), 태그 목록 표시\n2. src/components/blog/post-grid.tsx:\n   - props: posts: BlogPost[], emptyMessage?: string\n   - grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6\n   - posts 없으면 emptyMessage 표시\n3. src/components/blog/post-skeleton.tsx:\n   - shadcn Skeleton 사용, PostCard 형태 모방\n   - PostGrid 로딩 상태용",
+      "verificationCriteria": "PostCard: 제목/카테고리/날짜/태그 표시, 클릭 시 /posts/[id] 이동. PostGrid: 모바일 1열/태블릿 2열/데스크탑 3열. PostSkeleton: 카드 형태 플레이스홀더. npm run check-all 통과.",
+      "analysisResult": "Notion CMS 기반 개인 기술 블로그 MVP. Next.js 15.5.3 App Router + Turbopack, React 19, TypeScript 5, TailwindCSS v4, shadcn/ui (new-york). 데이터 소스는 Notion API(@notionhq/client)만 사용. 서버 컴포넌트에서만 Notion API 호출. ISR(revalidate=3600) 적용. 모든 태스크 완료 후 npm run check-all && npm run build 통과 필수."
+    },
+    {
+      "id": "6e6d0cc4-1321-477b-b712-7719351b5853",
+      "name": "TASK-008: 홈 페이지 글 목록 구현",
+      "description": "홈 페이지에서 fetchPages()로 발행 글 목록을 조회하여 PostGrid로 렌더링한다. ISR 적용.",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "b93d6c8c-aecf-4071-bd13-3315f926b399"
+        },
+        {
+          "taskId": "37fb5825-414b-4be6-acfe-236a43b89eb1"
+        }
+      ],
+      "createdAt": "2026-06-22T23:12:45.866Z",
+      "updatedAt": "2026-06-22T23:12:45.866Z",
+      "relatedFiles": [
+        {
+          "path": "src/app/page.tsx",
+          "type": "TO_MODIFY",
+          "description": "홈 페이지 글 목록 구현"
+        },
+        {
+          "path": "src/app/loading.tsx",
+          "type": "CREATE",
+          "description": "홈 로딩 UI"
+        },
+        {
+          "path": "src/lib/notion/queries.ts",
+          "type": "DEPENDENCY",
+          "description": "fetchPages"
+        },
+        {
+          "path": "src/components/blog/post-grid.tsx",
+          "type": "DEPENDENCY",
+          "description": "PostGrid"
+        },
+        {
+          "path": "src/components/blog/post-skeleton.tsx",
+          "type": "DEPENDENCY",
+          "description": "PostSkeleton"
+        }
+      ],
+      "implementationGuide": "src/app/page.tsx:\n- export const revalidate = 3600\n- async 서버 컴포넌트\n- const posts = await fetchPages()\n- return: Header(layout에서), PostGrid posts={posts}\n- src/app/loading.tsx: PostSkeleton 표시\n- Playwright MCP E2E: 홈 접속 → 카드 목록 표시 → 카드 클릭 → /posts/[id] 이동 확인",
+      "verificationCriteria": "홈 페이지에서 발행 글 카드 그리드 표시. revalidate=3600 설정. 카드 클릭 시 /posts/[id] 이동. Playwright MCP E2E 통과. npm run build 통과.",
+      "analysisResult": "Notion CMS 기반 개인 기술 블로그 MVP. Next.js 15.5.3 App Router + Turbopack, React 19, TypeScript 5, TailwindCSS v4, shadcn/ui (new-york). 데이터 소스는 Notion API(@notionhq/client)만 사용. 서버 컴포넌트에서만 Notion API 호출. ISR(revalidate=3600) 적용. 모든 태스크 완료 후 npm run check-all && npm run build 통과 필수."
+    },
+    {
+      "id": "27feb835-10c9-4635-87c6-f135b53633d9",
+      "name": "TASK-009: Notion 콘텐츠 렌더링 컴포넌트 구현",
+      "description": "NotionBlock 배열을 JSX로 변환하는 NotionRenderer 컴포넌트와 코드 블록 신택스 하이라이팅을 구현한다.",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "243037b9-85ec-4de7-9e17-02c336949ede"
+        },
+        {
+          "taskId": "37fb5825-414b-4be6-acfe-236a43b89eb1"
+        }
+      ],
+      "createdAt": "2026-06-22T23:12:45.866Z",
+      "updatedAt": "2026-06-22T23:12:45.866Z",
+      "relatedFiles": [
+        {
+          "path": "src/components/blog/notion-renderer.tsx",
+          "type": "CREATE",
+          "description": "Notion 블록 JSX 렌더러"
+        },
+        {
+          "path": "src/components/blog/code-block.tsx",
+          "type": "CREATE",
+          "description": "코드 신택스 하이라이팅"
+        },
+        {
+          "path": "src/components/layout/container.tsx",
+          "type": "DEPENDENCY",
+          "description": "Container size=sm 재사용"
+        },
+        {
+          "path": "src/lib/types/blog.ts",
+          "type": "DEPENDENCY",
+          "description": "NotionBlock 타입"
+        }
+      ],
+      "implementationGuide": "1. npm install shiki (서버 사이드 렌더링 최적화)\n2. src/components/blog/notion-renderer.tsx:\n   - props: blocks: NotionBlock[]\n   - switch(block.type): paragraph→<p>, heading_1→<h1>, heading_2→<h2>, heading_3→<h3>, bulleted_list_item→<li>, numbered_list_item→<li>, quote→<blockquote>, image→<Image> (next/image), code→CodeBlock\n   - 자식 블록: block.children 있으면 재귀 렌더링\n3. src/components/blog/code-block.tsx:\n   - shiki로 서버에서 HTML 생성, dangerouslySetInnerHTML 사용\n   - 언어: block.language 사용\n4. 본문 컨테이너: Container size='sm' (max-w-3xl) 적용",
+      "verificationCriteria": "H1~H3, 단락, 목록, 인용, 이미지, 코드 블록(언어별 하이라이팅) 렌더링. 이미지는 next/image 사용. npm run check-all 통과.",
+      "analysisResult": "Notion CMS 기반 개인 기술 블로그 MVP. Next.js 15.5.3 App Router + Turbopack, React 19, TypeScript 5, TailwindCSS v4, shadcn/ui (new-york). 데이터 소스는 Notion API(@notionhq/client)만 사용. 서버 컴포넌트에서만 Notion API 호출. ISR(revalidate=3600) 적용. 모든 태스크 완료 후 npm run check-all && npm run build 통과 필수."
+    },
+    {
+      "id": "86f61f07-82e4-447a-9a97-4e472f92c97b",
+      "name": "TASK-010: 글 상세 페이지 구현",
+      "description": "Notion 페이지 본문을 렌더링하는 글 상세 페이지를 구현한다. generateStaticParams, 404 처리 포함.",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "27feb835-10c9-4635-87c6-f135b53633d9"
+        },
+        {
+          "taskId": "6e6d0cc4-1321-477b-b712-7719351b5853"
+        }
+      ],
+      "createdAt": "2026-06-22T23:12:45.866Z",
+      "updatedAt": "2026-06-22T23:12:45.866Z",
+      "relatedFiles": [
+        {
+          "path": "src/app/posts/[id]/page.tsx",
+          "type": "TO_MODIFY",
+          "description": "글 상세 페이지 구현"
+        },
+        {
+          "path": "src/app/posts/[id]/loading.tsx",
+          "type": "CREATE",
+          "description": "글 상세 로딩 UI"
+        },
+        {
+          "path": "src/components/blog/notion-renderer.tsx",
+          "type": "DEPENDENCY",
+          "description": "NotionRenderer"
+        },
+        {
+          "path": "src/lib/notion/queries.ts",
+          "type": "DEPENDENCY",
+          "description": "fetchPageContent, fetchPages"
+        }
+      ],
+      "implementationGuide": "src/app/posts/[id]/page.tsx:\n- export const revalidate = 3600\n- generateStaticParams: fetchPages()로 발행 글 ID 배열 반환\n- PostPage: fetchPageContent(id), null이면 notFound() 호출\n- 상단 메타: 제목(h1), 카테고리 Badge, 발행일, 태그 목록\n- 본문: NotionRenderer blocks={content.blocks}\n- 뒤로 가기: Link href='/' 또는 router.back()\n- Playwright MCP E2E: 특정 글 상세 페이지 접속, 코드/이미지/헤딩 렌더링 확인, 잘못된 ID 시 404 확인",
+      "verificationCriteria": "글 상세 페이지 메타(제목/카테고리/날짜/태그) 표시. 본문 렌더링 정상. 존재하지 않는 ID 접근 시 404. generateStaticParams 동작. Playwright MCP E2E 통과. npm run build 통과.",
+      "analysisResult": "Notion CMS 기반 개인 기술 블로그 MVP. Next.js 15.5.3 App Router + Turbopack, React 19, TypeScript 5, TailwindCSS v4, shadcn/ui (new-york). 데이터 소스는 Notion API(@notionhq/client)만 사용. 서버 컴포넌트에서만 Notion API 호출. ISR(revalidate=3600) 적용. 모든 태스크 완료 후 npm run check-all && npm run build 통과 필수."
+    },
+    {
+      "id": "69ce9d6f-967e-4a89-9fd1-8fcb08c14a87",
+      "name": "TASK-011: 카테고리 필터링 페이지 구현",
+      "description": "/category/[name] 페이지에서 카테고리 필터링된 글 목록을 표시한다. 헤더 드롭다운에 실제 카테고리 목록을 연결한다.",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "86f61f07-82e4-447a-9a97-4e472f92c97b"
+        }
+      ],
+      "createdAt": "2026-06-22T23:12:45.866Z",
+      "updatedAt": "2026-06-22T23:12:45.866Z",
+      "relatedFiles": [
+        {
+          "path": "src/app/category/[name]/page.tsx",
+          "type": "TO_MODIFY",
+          "description": "카테고리 필터 페이지"
+        },
+        {
+          "path": "src/lib/notion/queries.ts",
+          "type": "TO_MODIFY",
+          "description": "fetchCategories 추가"
+        },
+        {
+          "path": "src/components/layout/header.tsx",
+          "type": "TO_MODIFY",
+          "description": "실제 카테고리 목록 드롭다운 연결"
+        },
+        {
+          "path": "src/components/blog/post-grid.tsx",
+          "type": "DEPENDENCY",
+          "description": "PostGrid"
+        }
+      ],
+      "implementationGuide": "1. src/app/category/[name]/page.tsx:\n   - export const revalidate = 3600\n   - params.name(decodeURIComponent)으로 fetchPages({ category: name })\n   - 상단: 카테고리명 + 글 개수 표시\n   - PostGrid 렌더링\n2. src/lib/notion/queries.ts에 fetchCategories(): Promise<string[]> 추가\n   - 발행된 글에서 유니크 Category 값 추출\n3. src/components/layout/header.tsx 업데이트:\n   - 서버에서 categories 조회 후 드롭다운 메뉴 항목으로 표시\n   - 또는 Header를 async 서버 컴포넌트로 분리\n4. Playwright MCP E2E: 드롭다운 선택 → 카테고리 페이지 → 해당 글만 표시",
+      "verificationCriteria": "카테고리 페이지에서 해당 카테고리 글만 표시. 상단에 카테고리명과 글 개수 표시. 헤더 드롭다운에 실제 카테고리 목록 표시. Playwright MCP E2E 통과.",
+      "analysisResult": "Notion CMS 기반 개인 기술 블로그 MVP. Next.js 15.5.3 App Router + Turbopack, React 19, TypeScript 5, TailwindCSS v4, shadcn/ui (new-york). 데이터 소스는 Notion API(@notionhq/client)만 사용. 서버 컴포넌트에서만 Notion API 호출. ISR(revalidate=3600) 적용. 모든 태스크 완료 후 npm run check-all && npm run build 통과 필수."
+    },
+    {
+      "id": "f4bee669-c504-45e6-87ba-7a3dd2f84865",
+      "name": "TASK-012: 키워드 검색 기능 구현",
+      "description": "/search?q= 페이지에서 제목·태그 대상 키워드 검색 결과를 표시한다.",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "69ce9d6f-967e-4a89-9fd1-8fcb08c14a87"
+        }
+      ],
+      "createdAt": "2026-06-22T23:12:45.866Z",
+      "updatedAt": "2026-06-22T23:12:45.866Z",
+      "relatedFiles": [
+        {
+          "path": "src/app/search/page.tsx",
+          "type": "TO_MODIFY",
+          "description": "검색 결과 페이지"
+        },
+        {
+          "path": "src/lib/notion/queries.ts",
+          "type": "DEPENDENCY",
+          "description": "fetchPages keyword 필터"
+        },
+        {
+          "path": "src/components/blog/post-grid.tsx",
+          "type": "DEPENDENCY",
+          "description": "PostGrid"
+        }
+      ],
+      "implementationGuide": "src/app/search/page.tsx:\n- export const revalidate = 0 (동적, 검색은 캐시 불필요)\n- searchParams.q 읽어 fetchPages({ keyword: q }) 호출\n- 상단: 검색 키워드 + 결과 건수 표시\n- 결과 없으면 '검색 결과가 없습니다' 안내\n- PostGrid 렌더링\n- src/lib/notion/queries.ts의 fetchPages keyword 옵션: 결과에서 title.toLowerCase().includes(keyword) || tags.some(t => t.includes(keyword)) 필터\n- Playwright MCP E2E: 키워드 입력 엔터 → /search?q= → 결과 표시, 없는 키워드 → 빈 결과 메시지",
+      "verificationCriteria": "검색 키워드 일치 글 목록 표시. 결과 없을 때 안내 메시지. 검색 키워드와 결과 건수 상단 표시. Playwright MCP E2E 통과.",
+      "analysisResult": "Notion CMS 기반 개인 기술 블로그 MVP. Next.js 15.5.3 App Router + Turbopack, React 19, TypeScript 5, TailwindCSS v4, shadcn/ui (new-york). 데이터 소스는 Notion API(@notionhq/client)만 사용. 서버 컴포넌트에서만 Notion API 호출. ISR(revalidate=3600) 적용. 모든 태스크 완료 후 npm run check-all && npm run build 통과 필수."
+    },
+    {
+      "id": "f8dc1154-3917-4fee-8979-523ec45146f4",
+      "name": "TASK-013: SEO 최적화",
+      "description": "각 페이지에 동적 메타데이터, sitemap.xml, robots.txt, JSON-LD 구조화 데이터를 적용한다.",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "f4bee669-c504-45e6-87ba-7a3dd2f84865"
+        }
+      ],
+      "createdAt": "2026-06-22T23:12:45.866Z",
+      "updatedAt": "2026-06-22T23:12:45.866Z",
+      "relatedFiles": [
+        {
+          "path": "src/app/posts/[id]/page.tsx",
+          "type": "TO_MODIFY",
+          "description": "generateMetadata 추가"
+        },
+        {
+          "path": "src/app/category/[name]/page.tsx",
+          "type": "TO_MODIFY",
+          "description": "generateMetadata 추가"
+        },
+        {
+          "path": "src/app/search/page.tsx",
+          "type": "TO_MODIFY",
+          "description": "generateMetadata 추가"
+        },
+        {
+          "path": "src/app/sitemap.ts",
+          "type": "CREATE",
+          "description": "사이트맵 생성"
+        },
+        {
+          "path": "src/app/robots.ts",
+          "type": "CREATE",
+          "description": "robots.txt 생성"
+        }
+      ],
+      "implementationGuide": "1. src/app/posts/[id]/page.tsx: generateMetadata({ params }) 추가 - fetchPageContent(id)로 title/description 동적 생성, OpenGraph 이미지 설정\n2. src/app/category/[name]/page.tsx: generateMetadata 추가\n3. src/app/search/page.tsx: generateMetadata({ searchParams }) 추가\n4. src/app/sitemap.ts 생성: fetchPages()로 발행 글 URL 목록 반환\n5. src/app/robots.ts 생성: Allow: /, Disallow: /api/\n6. 글 상세 페이지: Article JSON-LD 추가\n7. npm run build로 sitemap/robots 생성 확인",
+      "verificationCriteria": "각 페이지 고유 title/description 메타태그. OpenGraph 태그 적용. /sitemap.xml 접근 시 발행 글 URL 목록. /robots.txt 접근 시 정상 출력. npm run build 통과.",
+      "analysisResult": "Notion CMS 기반 개인 기술 블로그 MVP. Next.js 15.5.3 App Router + Turbopack, React 19, TypeScript 5, TailwindCSS v4, shadcn/ui (new-york). 데이터 소스는 Notion API(@notionhq/client)만 사용. 서버 컴포넌트에서만 Notion API 호출. ISR(revalidate=3600) 적용. 모든 태스크 완료 후 npm run check-all && npm run build 통과 필수."
+    },
+    {
+      "id": "dea5ea4f-9893-4eb2-85a6-9b017661778b",
+      "name": "TASK-014: 추가 기능 통합 테스트",
+      "description": "Playwright MCP로 전체 사용자 플로우와 엣지 케이스를 E2E 검증한다.",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "f8dc1154-3917-4fee-8979-523ec45146f4"
+        }
+      ],
+      "createdAt": "2026-06-22T23:12:45.866Z",
+      "updatedAt": "2026-06-22T23:12:45.866Z",
+      "relatedFiles": [
+        {
+          "path": "src/app/page.tsx",
+          "type": "REFERENCE",
+          "description": "홈 페이지"
+        },
+        {
+          "path": "src/app/posts/[id]/page.tsx",
+          "type": "REFERENCE",
+          "description": "글 상세"
+        },
+        {
+          "path": "src/app/category/[name]/page.tsx",
+          "type": "REFERENCE",
+          "description": "카테고리 페이지"
+        },
+        {
+          "path": "src/app/search/page.tsx",
+          "type": "REFERENCE",
+          "description": "검색 페이지"
+        }
+      ],
+      "implementationGuide": "Playwright MCP를 사용하여 다음 시나리오 순서대로 검증:\n1. 홈 → 글 카드 클릭 → 글 상세 → 뒤로 가기\n2. 홈 헤더 카테고리 드롭다운 → 카테고리 페이지 → 글 카드 클릭 → 상세\n3. 홈 검색창 입력 + 엔터 → 검색 결과 → 글 카드 클릭 → 상세\n4. 존재하지 않는 글 ID 접근 → 404 페이지\n5. 결과 없는 키워드 검색 → 빈 결과 메시지\n6. 뷰포트 375px(모바일) → 전 페이지 레이아웃 확인\n7. 뷰포트 768px(태블릿) → 전 페이지 레이아웃 확인\n8. 뷰포트 1280px(데스크탑) → 전 페이지 레이아웃 확인",
+      "verificationCriteria": "전체 사용자 플로우 E2E 통과. 엣지 케이스(404, 빈 결과) 처리 확인. 3개 뷰포트 레이아웃 이상 없음.",
+      "analysisResult": "Notion CMS 기반 개인 기술 블로그 MVP. Next.js 15.5.3 App Router + Turbopack, React 19, TypeScript 5, TailwindCSS v4, shadcn/ui (new-york). 데이터 소스는 Notion API(@notionhq/client)만 사용. 서버 컴포넌트에서만 Notion API 호출. ISR(revalidate=3600) 적용. 모든 태스크 완료 후 npm run check-all && npm run build 통과 필수."
+    },
+    {
+      "id": "2f63db7a-d581-4f6b-80a9-2c10199bee95",
+      "name": "TASK-015: 성능 최적화",
+      "description": "ISR revalidate 전략 점검, next/image 최적화, Notion 이미지 도메인 허용, 번들 사이즈 점검.",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "dea5ea4f-9893-4eb2-85a6-9b017661778b"
+        }
+      ],
+      "createdAt": "2026-06-22T23:12:45.866Z",
+      "updatedAt": "2026-06-22T23:12:45.866Z",
+      "relatedFiles": [
+        {
+          "path": "next.config.ts",
+          "type": "TO_MODIFY",
+          "description": "Notion 이미지 도메인 remotePatterns 추가"
+        },
+        {
+          "path": "src/app/page.tsx",
+          "type": "REFERENCE",
+          "description": "revalidate 확인"
+        },
+        {
+          "path": "src/app/posts/[id]/page.tsx",
+          "type": "REFERENCE",
+          "description": "revalidate 확인"
+        }
+      ],
+      "implementationGuide": "1. next.config.ts: images.remotePatterns에 Notion 이미지 도메인 추가\n   - prod.files.internal.notion-static.com\n   - s3.us-west-2.amazonaws.com (Notion S3)\n2. 각 페이지 revalidate 값 최종 점검:\n   - 홈, 카테고리: 3600\n   - 글 상세: 3600 + generateStaticParams\n   - 검색: 0 (동적)\n3. next build 출력에서 번들 사이즈 확인, 큰 청크 있으면 dynamic import 적용\n4. Lighthouse 성능 점수 측정 (Playwright MCP browser_navigate + 개발자도구)",
+      "verificationCriteria": "Notion 이미지 next/image로 정상 로딩. 번들 사이즈 이상 없음. Lighthouse 성능 점수 측정 완료. npm run build 통과.",
+      "analysisResult": "Notion CMS 기반 개인 기술 블로그 MVP. Next.js 15.5.3 App Router + Turbopack, React 19, TypeScript 5, TailwindCSS v4, shadcn/ui (new-york). 데이터 소스는 Notion API(@notionhq/client)만 사용. 서버 컴포넌트에서만 Notion API 호출. ISR(revalidate=3600) 적용. 모든 태스크 완료 후 npm run check-all && npm run build 통과 필수."
+    },
+    {
+      "id": "5e280240-ff70-44df-b4b6-d29244eb90dd",
+      "name": "TASK-016: 반응형 디자인 최종 점검",
+      "description": "모바일(375px)/태블릿(768px)/데스크탑(1280px) 전 페이지 레이아웃 미세 조정 및 접근성 점검.",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "2f63db7a-d581-4f6b-80a9-2c10199bee95"
+        }
+      ],
+      "createdAt": "2026-06-22T23:12:45.866Z",
+      "updatedAt": "2026-06-22T23:12:45.866Z",
+      "relatedFiles": [
+        {
+          "path": "src/components/layout/header.tsx",
+          "type": "REFERENCE",
+          "description": "모바일 메뉴"
+        },
+        {
+          "path": "src/components/blog/post-grid.tsx",
+          "type": "REFERENCE",
+          "description": "반응형 그리드"
+        },
+        {
+          "path": "src/components/blog/notion-renderer.tsx",
+          "type": "REFERENCE",
+          "description": "본문 반응형"
+        }
+      ],
+      "implementationGuide": "1. Playwright MCP로 3개 뷰포트 스크린샷 촬영 (홈, 글 상세, 카테고리, 검색 페이지)\n2. 레이아웃 깨짐, 텍스트 오버플로우, 이미지 비율 이상 확인 후 수정\n3. 접근성 점검:\n   - 모든 이미지 alt 속성\n   - 버튼/링크 포커스 스타일\n   - 색 대비 WCAG AA 기준\n   - 시맨틱 태그 (nav, main, article, aside)\n4. 모바일 햄버거 메뉴 동작 확인\n5. npm run check-all && npm run build 최종 통과",
+      "verificationCriteria": "3개 뷰포트에서 전 페이지 레이아웃 깨짐 없음. 이미지 alt 속성 전부 존재. 포커스 스타일 가시적. npm run check-all && npm run build 통과.",
+      "analysisResult": "Notion CMS 기반 개인 기술 블로그 MVP. Next.js 15.5.3 App Router + Turbopack, React 19, TypeScript 5, TailwindCSS v4, shadcn/ui (new-york). 데이터 소스는 Notion API(@notionhq/client)만 사용. 서버 컴포넌트에서만 Notion API 호출. ISR(revalidate=3600) 적용. 모든 태스크 완료 후 npm run check-all && npm run build 통과 필수."
+    },
+    {
+      "id": "bf4d03f1-cbf5-472d-86f7-05a6aae0a8c7",
+      "name": "TASK-017: Vercel 배포",
+      "description": "Vercel에 프로젝트를 연결하고 환경변수를 등록하여 프로덕션 배포를 완료한다.",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "5e280240-ff70-44df-b4b6-d29244eb90dd"
+        }
+      ],
+      "createdAt": "2026-06-22T23:12:45.866Z",
+      "updatedAt": "2026-06-22T23:12:45.866Z",
+      "relatedFiles": [
+        {
+          "path": "next.config.ts",
+          "type": "REFERENCE",
+          "description": "Next.js 설정"
+        },
+        {
+          "path": ".env.example",
+          "type": "REFERENCE",
+          "description": "환경변수 목록 참조"
+        },
+        {
+          "path": "docs/ROADMAP.md",
+          "type": "TO_MODIFY",
+          "description": "전체 완료 상태로 업데이트"
+        }
+      ],
+      "implementationGuide": "1. Vercel 프로젝트 연결: vercel link 또는 GitHub 연동\n2. Vercel 대시보드에서 환경변수 등록:\n   - NOTION_API_KEY\n   - NOTION_DATABASE_ID\n3. vercel --prod 또는 main 브랜치 push로 프로덕션 빌드\n4. 배포 완료 후 검증:\n   - 홈 페이지 글 목록 표시\n   - 글 상세 페이지 본문 렌더링\n   - 카테고리 필터링 동작\n   - 검색 기능 동작\n   - ISR 동작 확인\n5. 커스텀 도메인 연결 (선택)\n6. docs/ROADMAP.md 전체 진행률 100% 업데이트",
+      "verificationCriteria": "Vercel 프로덕션 배포 성공. 환경변수 정상 적용. 전 페이지 플로우 프로덕션 환경에서 정상 동작. ISR 동작 확인.",
+      "analysisResult": "Notion CMS 기반 개인 기술 블로그 MVP. Next.js 15.5.3 App Router + Turbopack, React 19, TypeScript 5, TailwindCSS v4, shadcn/ui (new-york). 데이터 소스는 Notion API(@notionhq/client)만 사용. 서버 컴포넌트에서만 Notion API 호출. ISR(revalidate=3600) 적용. 모든 태스크 완료 후 npm run check-all && npm run build 통과 필수."
+    }
+  ]
+}
